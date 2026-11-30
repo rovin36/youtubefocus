@@ -9,10 +9,11 @@
 - **영상 길이:** 롱폼 __분 / 쇼츠 병행 여부
 - **업로드 빈도:** 주 __회
 
-## 1-1. vidIQ 입력값 (METHOD.md §2)
-- **YouTube 채널 ID:** (`vidiq_user_channels` 결과에서 이 채널의 ID. 채널 개설 전이면 "없음")
+## 1-1. 수집 도구 (METHOD.md §2, 선택)
+- **사용 도구:** 없음(직접 조사) / vidIQ / YouTube Data API / 기타
+- **YouTube 채널 ID:** (채널 개설 전이면 "없음")
 - **언어 / 국가:** ko / KR
-- **주 형식:** long / short (한국어 쇼츠는 `vidiq_outliers` 미지원 → `vidiq_trending_videos` 사용)
+- **주 형식:** long / short
 - **해외 역수입 언어(S7):** en, ja 중 선택
 
 ## 2. 타깃 시청자
