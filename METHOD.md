@@ -1,4 +1,4 @@
-# 유튜브 주제 발굴 방법론 v0.2
+# 유튜브 주제 발굴 방법론 v0.2.1
 
 > 이 문서는 **어떤 채널, 어떤 분야에도 똑같이 적용할 수 있는** 주제 수집·정리 방법을 정합니다.
 > 각 채널 담당 대화(세션)는 이 문서와 `templates/channel-brief.md`(채널 정의서)만 받아서 주제를 찾습니다.
@@ -46,28 +46,34 @@ v0.2부터 수집은 **vidIQ MCP 도구**를 기본으로 한다. vidIQ가 다�
 
 1. vidIQ 도구(`vidiq_*`)가 보이는지 확인한다. 안 보이면 클라이언트의 MCP 인증(브라우저 로그인)을 먼저 마친다. 토큰이나 비밀번호를 대화창에 붙여넣지 않는다.
 2. `vidiq_user_channels`를 한 번 호출해 연결된 채널 ID를 확인한다. 채널이 여러 개면 정의서의 채널 ID를 쓰고, 임의로 첫 번째를 고르지 않는다.
+   - **채널 목록이 비어 있으면**(아직 채널을 안 만들었거나 연결 안 함) 공개 리서치 도구는 그대로 쓸 수 있다. 다만 내 채널 ID가 필요한 도구(`vidiq_list_competitors`, 내 채널 분석, `channelId` 기반 `rising`)는 못 쓴다. 이때는 아래 표의 "채널 없음" 방법을 따른다.
 3. `vidiq_balance`로 남은 크레딧을 확인하고 회차 보고에 적는다. 도구 응답의 `_credits.used`만 사용량으로 기록한다.
+   - 리서치 도구는 대부분 **호출당 5크레딧**이다(`vidiq_keyword_research`, `vidiq_outliers`, `vidiq_trending_videos`, `vidiq_similar_channels`, `vidiq_channel_search`, `vidiq_video_comments`, `vidiq_comment_insights`). `vidiq_user_channels`, `vidiq_balance`, `vidiq_list_competitors`는 무료다.
+   - **회차 예산:** 기본 60크레딧(호출 약 12회). 아래 §2-1의 "기본 호출"만 돌리면 이 안에 들어온다.
 4. 연결이 안 되면 **그 회차는 S5·S6·S8(직접 조사)만 진행**하고, vidIQ 소스는 "미수집"으로 보고한다. 수치를 추측해서 채우지 않는다.
 
 ### 2-1. 소스별 도구
 
 | # | 소스 | vidIQ 도구 (주요 입력값) | 얻는 것 |
 |---|---|---|---|
-| S1 | **검색 수요** | `vidiq_keyword_research` — `mode: "research"`, `keyword: 씨앗 키워드`, `country: "KR"`. 결과의 연관 키워드를 원재료로 쓴다. 상승 키워드는 `mode: "rising"`(+`period`, `language`)로 따로 본다 | 검색량·경쟁도가 붙은 키워드 |
-| S2 | **경쟁 채널 아웃라이어** | 경쟁 채널 확보: `vidiq_list_competitors`(저장된 목록) 또는 `vidiq_similar_channels`(`channelId`, `size`). 그다음 `vidiq_outliers` — `channelIds: [경쟁 채널 ID, 최대 50개]`, `sort: "breakoutScore"`, `language`, `contentType`, `publishedWithin` | 그 채널 평균보다 크게 뜬 영상(검증된 주제) |
-| S3 | **작은 채널의 대박 영상** | `vidiq_outliers` — `keyword: 씨앗 키워드`, `requireAllTitleTerms: false`, `sort: "breakoutScore"`. 신흥 채널은 `vidiq_channel_search`(`breakoutChannel: true`)로 찾는다 | 채널 힘이 아니라 주제 힘으로 뜬 것 |
-| S4 | **댓글 속 질문** | `vidiq_video_comments` — S2·S3에서 고른 영상의 `videoId`, `order`, `maxResult`(1~100). 더 필요하면 `nextPageToken`으로 이어 받는다 | 아직 채워지지 않은 수요 |
+| S1 | **검색 수요** | ① 자동완성: `vidiq_channel_analytics_extended` — `report: "search_suggestions"`, `query: 씨앗 키워드`, `country: "KR"`, `language: "ko"`, `expand: "none"`(넓게는 `"letters"`). vidIQ 브라우저 확장이 켜져 있어야 하며, 검색량은 없다. ② 검색량: `vidiq_keyword_research` — `mode: "research"`, `keyword`, `country: "KR"`. 긴 꼬리는 `mode: "matching_terms"` | 실제 검색어 + 검색량·경쟁도 |
+| S2 | **경쟁 채널 아웃라이어** | 경쟁 채널 확보: 내 채널이 있으면 `vidiq_list_competitors` 또는 `vidiq_similar_channels`(`channelId`). **채널 없음:** `vidiq_similar_channels`를 niche 방식으로 — `niche: 분야 설명`, `language: "ko"`, `country: "KR"`. 그다음 `vidiq_outliers` — `channelIds: [경쟁 채널, 최대 50개, 핸들도 가능]`, `language: "ko"`, `contentType: "long"`, `sort: "breakoutScore"` | 그 채널 평균보다 크게 뜬 영상(검증된 주제) |
+| S3 | **작은 채널의 대박 영상** | `vidiq_outliers` — `keyword: 씨앗 키워드(한국어)`, `language: "ko"`, `maxSubscribers`(예: 100000), `sort: "breakoutScore"`. 신흥 채널은 `vidiq_channel_search` — `query`, `languages: ["ko"]`, `breakoutChannel: true` | 채널 힘이 아니라 주제 힘으로 뜬 것 |
+| S4 | **댓글 속 질문** | 분야 전체: `vidiq_comment_insights` — `mode: "discover"`, `niche: 분야(영어로)`, `language: "ko"`. 비동기라 `vidiq_job_poll`로 결과를 받는다. 특정 영상: `vidiq_video_comments` — `videoId`, `order`, `maxResult`(1~100) | 아직 채워지지 않은 수요 |
 | S5 | **커뮤니티·Q&A** | (직접 조사) 네이버 지식iN, 분야 카페, 더쿠·클리앙·디시 등, Reddit | 유튜브에 아직 없는 질문 |
-| S6 | **검색 트렌드** | `vidiq_trending_videos` — `videoFormat: "long"/"short"`, `videoTitleLanguage: "ko"`, `channelCountry: "KR"`로 지금 빠르게 오르는 영상을 본다. 네이버 데이터랩·Google 트렌드는 직접 조사로 보완한다 | 오르는 주제와 시즌성 |
+| S6 | **검색 트렌드** | ① 오르는 검색어: `vidiq_keyword_research` — `mode: "rising"`, `niche: 분야`, `language: "ko"`, `period: "month"`. ② 지금 빠른 영상: `vidiq_trending_videos` — `videoFormat`(필수), `titleQuery: 씨앗 키워드`, `videoTitleLanguage: "ko"`, `sortBy: "recentVph"`. 네이버 데이터랩·Google 트렌드는 직접 조사로 보완한다 | 오르는 주제와 시즌성 |
 | S7 | **해외 역수입** | `vidiq_outliers`·`vidiq_keyword_research`를 `language: "en"`/`"ja"`로 다시 돌린다. 쇼츠 아이디어는 `vidiq_instagram_tiktok_outlier_search`로 릴스·틱톡까지 본다 | 국내에 아직 없는 인기 포맷 |
 | S8 | **캘린더·뉴스** | (직접 조사) 계절, 명절, 제도 변경, 신제품 출시, 기념일 | 타이밍 주제 |
 
 ### 2-2. 한국어 채널에서 꼭 지킬 도구 제약
 
-- **`vidiq_outliers`는 한국어 쇼츠를 지원하지 않는다.** 한국어로 `contentType: "all"`을 주면 롱폼만 나오고, 검색 기간도 최대 6개월이다. 한국어 쇼츠는 `vidiq_trending_videos`(`videoFormat: "short"`)로 대신하고, 보고서에 "아웃라이어 쇼츠 미지원"이라고 적는다.
-- **`language`를 반드시 명시한다.** 빼면 영어로 처리된다. 영어로 바꿔 돌린 결과를 한국어 결과인 척 섞지 않는다(S7로 따로 기록).
+- **`language: "ko"`(트렌딩은 `videoTitleLanguage: "ko"`)를 반드시 명시한다.** 빼면 연결된 채널의 언어, 그것도 없으면 영어로 처리된다. 지금처럼 채널이 없으면 영어가 된다. `keyword`도 한국어로 쓴다.
+- **한국어 아웃라이어는 최근 6개월만** 검색된다(영어 외 언어 공통). 그보다 오래된 검증 주제는 `vidiq_trending_videos`(`sortBy: "viewCount"`)나 직접 검색으로 보완한다.
+- **한국어 쇼츠 아웃라이어는 지원이 불확실하다.** vidIQ 안내 문서에는 영어 외 쇼츠는 거부된다고 되어 있다. 첫 회차에 `contentType: "short"`, `language: "ko"`로 한 번만 시험해 보고, 거부되면 `vidiq_trending_videos`(`videoFormat: "short"`)로 대신하며 보고서에 적는다.
+- **`country`는 채널이 있는 나라이지 시청자 나라가 아니다.** `channelCountry: "KR"`만으로는 한국어 영상만 걸러지지 않으니 언어 값과 함께 쓴다.
+- `vidiq_keyword_research`의 `mode: "questions"`는 한국어를 지원하지 않는다. 질문형 검색어는 S1 자동완성이나 S4 댓글에서 얻는다.
+- `vidiq_comment_insights`의 `niche`, `idea`는 영어로 쓴다(분류 체계가 영어). 댓글 언어만 `language: "ko"`로 정한다.
 - **`vidiq_trending_videos`는 절대 속도(시간당 조회수), `vidiq_outliers`는 채널 대비 성과**다. 둘을 같은 증거로 합치지 않는다.
-- `vidiq_outliers`의 `videoPublishedAt`은 Unix 초 단위다. 날짜를 적을 때 변환한다.
 - 결과가 안 나온 것은 "수요 없음"이 아니라 "표본에서 못 찾음"이다. 빈 값은 0이 아니라 모름으로 적는다.
 - 같은 패턴을 "반복되는 흐름"이라고 부르려면 **서로 다른 채널 3곳 이상**의 사례가 있어야 한다. 1~2건이면 "단일 사례"로 표시한다.
 
@@ -76,6 +82,7 @@ v0.2부터 수집은 **vidIQ MCP 도구**를 기본으로 한다. vidIQ가 다�
 - 이 단계에서는 거르지 않는다. 일단 많이 모으고 판단은 ③④에서 한다.
 - 원재료마다 **소스 코드(S1~S8), 사용한 도구, 링크·수치, 조회 날짜**를 남긴다. 예) `S2 / vidiq_outliers / youtu.be/xxxx / 82만회, breakoutScore 5.4 / 2026-12-01`
 - 호출은 소스마다 1~2회로 시작하고, 판단을 바꿀 만한 경우에만 늘린다(크레딧 절약).
+- **기본 호출(약 60크레딧):** S1 `keyword_research` 2회 · S2 `similar_channels` 1회 + `outliers` 1회 · S3 `outliers` 2회 · S4 `comment_insights` 1회 · S6 `rising` 1회 + `trending_videos` 2회 · S7 `outliers` 2회. 자동완성(S1 ①)은 확장 프로그램 보고서라 별도 5크레딧이다.
 - 한 회차 목표: 원재료 50개 이상, 소스는 최소 5종 이상.
 - 경쟁 채널 목록(`vidiq_update_competitors`)은 이 단계에서 바꾸지 않는다. 바꾸려면 변경안을 보여주고 승인받은 뒤에만 한다.
 
@@ -200,5 +207,6 @@ v0.2부터 수집은 **vidIQ MCP 도구**를 기본으로 한다. vidIQ가 다�
 
 ## 변경 기록
 
+- **v0.2.1 (2026-11-30):** vidIQ 실제 연결 후 도구 명세와 대조해 수정. S1에 YouTube 자동완성(`search_suggestions`) 추가, S4에 분야 전체 댓글 분석(`vidiq_comment_insights`) 추가, S6에 `rising` 검색어 추가. 채널이 없을 때의 방법과 크레딧 비용·회차 예산 추가. 틀린 제약(`contentType: "all"`, 언어 미지정 시 동작) 바로잡음. 한국어 쇼츠 아웃라이어는 "시험 후 판단"으로 변경.
 - **v0.2 (2026-11-30):** ① 수집을 vidIQ MCP 도구 기준으로 개편. 매 회차 연결 확인(§2-0), 소스별 도구·입력값(§2-1), 한국어 채널 도구 제약(§2-2), 원재료 기록에 도구·날짜 추가, 스킬 대응표(§2-4), 체크리스트·회차 보고 항목 추가.
 - **v0.1:** 초안.
