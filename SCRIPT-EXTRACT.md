@@ -14,7 +14,12 @@
    ```
    python3 tools/color_script.py scripts/YYYY-MM-DD-<영화제목>/script.txt
    ```
-6. 결과 3개 파일을 사용자에게 보내고, 쓴 크레딧을 보고한다.
+6. **구글 문서로도 올린다** (사용자에게 워드 라이선스가 없음). Google Drive `create_file`에 html을 `text/html`로 올리면 색이 유지된 구글 문서가 된다. 링크를 사용자에게 준다.
+7. 결과 파일과 구글 문서 링크를 보내고, 쓴 크레딧을 보고한다.
+
+## 수정본 다시 받기
+- 사용자가 구글 문서에서 고친 뒤 "다시 읽어 줘"라고 하면 `download_file_content`(exportMimeType `text/html`)로 내려받는다. 글자색(`color:#...`)과 `[화자]` 표시를 둘 다 읽고, 둘이 다르면 그 줄을 사용자에게 알린다.
+- 채팅창에 복사해 붙인 글은 색이 사라지므로 `[화자]` 표시로만 구분한다.
 
 ## script.txt 형식
 ```
@@ -41,6 +46,7 @@
 ## 파일별 열기
 | 파일 | 여는 프로그램 | 색 |
 |---|---|---|
-| `script.html` | 크롬·엣지 등 브라우저 (더블클릭) | O |
-| `script.rtf` | 워드패드, MS 워드, 한글(HWP) | O |
+| 구글 문서 | 브라우저에서 docs.google.com (무료, 수정 가능) | O |
+| `script.html` | 크롬·엣지 등 브라우저 (더블클릭, 보기 전용) | O |
+| `script.rtf` | 워드패드, MS 워드, 한글(HWP), LibreOffice(무료) | O |
 | `script.txt` | 메모장 | X (메모장은 원래 색을 못 보여 준다. 화자 표시 `[남자1]`로 구분) |
