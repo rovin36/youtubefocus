@@ -84,7 +84,7 @@ def to_html(meta, rows, cmap):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)} 대본</title>
 <style>body{{font-family:'Malgun Gothic',sans-serif;max-width:860px;margin:24px auto;padding:0 16px;line-height:1.7;background:#fff;color:#222}}
-table{{border-collapse:collapse;margin-bottom:12px}}th{{text-align:left;padding:2px 12px 2px 0;color:#555}}
+table{{border-collapse:collapse;margin-bottom:12px}}th{{white-space:nowrap;text-align:left;padding:2px 12px 2px 0;color:#555}}
 .chip{{display:inline-block;border:1px solid;border-radius:12px;padding:0 10px;margin:0 6px 6px 0;font-weight:bold}}
 .ts{{color:#888;font-size:.85em;margin-right:6px}}p{{margin:6px 0}}</style></head><body>
 <h1>{html.escape(title)}</h1><table>{metas}</table><div>{legend}</div><hr>
