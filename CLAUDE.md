@@ -15,6 +15,9 @@
 - 한 회차 크레딧 예산은 **100 이내**. 시작할 때 `vidiq_balance`로 잔액을 확인하고, 끝날 때 사용량을 보고한다.
 - 사실 확인은 위키백과와 언론 기사 2곳 이상으로 한다. 나무위키는 출처로 쓰지 않는다.
 
+## 레퍼런스 영상 대본 뽑기
+- 사용자가 유튜브 링크를 주며 대본을 요청하면 **`SCRIPT-EXTRACT.md` 규칙**대로 한다: vidIQ 자막 → 영화 제목 + 화자별(나레이션/남자1/여자1…) 구분 → `tools/color_script.py`로 색깔 html·rtf 생성.
+
 ## 결과물 저장 위치
 | 내용 | 위치 |
 |---|---|
@@ -22,6 +25,7 @@
 | 핫 뉴스 → 주제 변환 | `news/YYYY-MM-DD.md` |
 | 채널별 주제은행 | `channels/<채널ID>/topic-bank.csv` (양식: `templates/topic-bank.csv`) |
 | 다른 채널에 맞는 소재 | `channels/inbox.csv` |
+| 레퍼런스 영상 대본 | `scripts/YYYY-MM-DD-<영화제목>/script.txt·.html·.rtf` |
 
 ## 방법론 수정
 - 회차를 돌리며 배운 점(예: "데드라인" 10분 늘리기 실패)은 `METHOD.md`에 반영하고 버전을 올린다.
