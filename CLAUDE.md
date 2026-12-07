@@ -16,7 +16,7 @@
 - 사실 확인은 위키백과와 언론 기사 2곳 이상으로 한다. 나무위키는 출처로 쓰지 않는다.
 
 ## 레퍼런스 영상 대본 뽑기
-- 사용자가 유튜브 링크를 주며 대본을 요청하면 **`SCRIPT-EXTRACT.md` 규칙**대로 한다: vidIQ 자막 → 영화 제목 + 화자별(나레이션/남자1/여자1…) 구분 → `tools/color_script.py`로 색깔 html·rtf 생성.
+- 사용자가 유튜브 링크를 주며 대본을 요청하면 **`SCRIPT-EXTRACT.md` 규칙**대로 한다: vidIQ 영상 보기(쇼츠 watch_shortform) → 영화 제목 + 화자별(나레이션/남자1/여자1…) 구분 → `tools/color_script.py`로 색깔 html·rtf 생성.
 
 ## 결과물 저장 위치
 | 내용 | 위치 |
